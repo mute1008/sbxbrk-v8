@@ -60,7 +60,62 @@ class StackArgumentsAccessor {
 class V8_EXPORT_PRIVATE MacroAssembler
     : public SharedMacroAssembler<MacroAssembler> {
  public:
-  using SharedMacroAssembler<MacroAssembler>::SharedMacroAssembler;
+  // SbxBrk: override the constructors so that init() runs to compute the
+  // root-register offset used by the assembler load instrumentation
+  // (fuzzer_before_load_root_reg_offset). Signatures mirror the five
+  // MacroAssemblerBase constructors. init()'s result is only consumed when
+  // the assembler load instrumentation is enabled (i.e. when
+  // SBXBRK_NO_INSTRUMENT_ASSEMBLER is *not* defined); computing it always
+  // keeps the default and extended builds in parity.
+  MacroAssembler(Isolate* isolate, CodeObjectRequired create_code_object,
+                 std::unique_ptr<AssemblerBuffer> buffer = {})
+      : SharedMacroAssembler<MacroAssembler>(isolate, create_code_object,
+                                             std::move(buffer)) {
+    this->init();
+  }
+
+  MacroAssembler(Isolate* isolate, MaybeAssemblerZone zone,
+                 CodeObjectRequired create_code_object,
+                 std::unique_ptr<AssemblerBuffer> buffer = {})
+      : SharedMacroAssembler<MacroAssembler>(isolate, zone, create_code_object,
+                                             std::move(buffer)) {
+    this->init();
+  }
+
+  MacroAssembler(Isolate* isolate, const AssemblerOptions& options,
+                 CodeObjectRequired create_code_object,
+                 std::unique_ptr<AssemblerBuffer> buffer = {})
+      : SharedMacroAssembler<MacroAssembler>(isolate, options,
+                                             create_code_object,
+                                             std::move(buffer)) {
+    this->init();
+  }
+
+  MacroAssembler(Isolate* isolate, MaybeAssemblerZone zone,
+                 AssemblerOptions options,
+                 CodeObjectRequired create_code_object,
+                 std::unique_ptr<AssemblerBuffer> buffer = {})
+      : SharedMacroAssembler<MacroAssembler>(isolate, zone, options,
+                                             create_code_object,
+                                             std::move(buffer)) {
+    this->init();
+  }
+
+  MacroAssembler(MaybeAssemblerZone zone, AssemblerOptions options,
+                 CodeObjectRequired create_code_object,
+                 std::unique_ptr<AssemblerBuffer> buffer = {})
+      : SharedMacroAssembler<MacroAssembler>(zone, options, create_code_object,
+                                             std::move(buffer)) {
+    this->init();
+  }
+
+  void init() {
+    fuzzer_before_load_root_reg_offset =
+        RootRegisterOffsetForExternalReferenceTableEntry(
+            isolate(),
+            ExternalReference::fuzzer_before_heap_sandbox_load_preserve());
+  }
+
   using SharedMacroAssembler<MacroAssembler>::Negps;
   using SharedMacroAssembler<MacroAssembler>::Negpd;
 
