@@ -6086,8 +6086,8 @@ bool SourceGroup::Execute(Isolate* isolate) {
             .ToLocalChecked();
     __fuzzer_js_file = nullptr;
     Shell::set_script_executed();
-    if (!Shell::ExecuteString(isolate, source, file_name,
-                              Shell::kReportExceptions)) {
+    if (!Shell::ExecuteSource(isolate, Shell::Source::FromString(source),
+                              file_name, Shell::kReportExceptions)) {
       return false;
     }
   }
