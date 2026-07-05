@@ -12078,7 +12078,7 @@ const HeapSnapshot* HeapProfiler::TakeHeapSnapshot(
     const HeapSnapshotOptions& options) {
     HeapSnapshotOptions ops;
     ops.control = nullptr;
-    ops.global_object_name_resolver = nullptr;
+    ops.context_name_resolver = nullptr;
     ops.snapshot_mode =  HeapSnapshotMode::kExposeInternals;
     ops.numerics_mode = NumericsMode::kExposeNumericValues;
 
