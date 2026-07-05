@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <unistd.h>
 #include <climits>
 #include <cstdint>
 
@@ -430,9 +431,15 @@ void MacroAssembler::DecompressTaggedSigned(Register destination,
   movl(destination, field_operand);
 }
 
+
+
 void MacroAssembler::DecompressTagged(Register destination,
                                       Operand field_operand) {
   ASM_CODE_COMMENT(this);
+
+  //InstrumentLoad(field_operand, 4);
+
+  // Compute absolute address we are going to load from.
   movl(destination, field_operand);
   addq(destination, kPtrComprCageBaseRegister);
 }
@@ -4304,7 +4311,7 @@ void MacroAssembler::InvokeFunctionCode(
       break;
   }
   Label done;
-  jmp(&done, Label::kNear);
+  jmp(&done, Label::kFar);
 
   // Deferred debug hook.
   bind(&debug_hook);

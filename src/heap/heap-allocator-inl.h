@@ -21,6 +21,8 @@
 #include "src/heap/read-only-spaces.h"
 #include "src/heap/zapping.h"
 
+extern "C" void __fuzzer_on_heap_allocation(intptr_t, size_t, uint8_t);
+
 namespace v8 {
 namespace internal {
 
@@ -198,6 +200,9 @@ HeapAllocator::AllocateRaw(int size_in_bytes, AllocationOrigin origin,
 #endif  // V8_VERIFY_WRITE_BARRIERS
 
   if (allocation.To(&object)) {
+    // Report the allocation to the fuzzer.
+    __fuzzer_on_heap_allocation(object.address(), size_in_bytes, static_cast<uint8_t>(type));
+
     if (heap::ShouldZapGarbage() && AllocationType::kCode == type) {
       heap::ZapCodeBlock(object.address(), size_in_bytes);
     }

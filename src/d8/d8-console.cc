@@ -16,11 +16,19 @@
 #include "src/sandbox/trap-fuzzer.h"
 #include "src/utils/output-stream.h"
 
+extern "C" void __fuzzer_report_console_log_args(char**, size_t);
+
 namespace v8 {
 
 namespace {
 void WriteToFile(const char* prefix, FILE* file, Isolate* isolate,
                  const debug::ConsoleCallArguments& args) {
+  char **args_copy = nullptr;
+  size_t nargs = args.Length();
+  if (nargs > 0) {
+    args_copy = static_cast<char**>(malloc(sizeof(*args_copy) * nargs));
+  }
+
   if (prefix) fprintf(file, "%s: ", prefix);
   for (int i = 0; i < args.Length(); i++) {
     HandleScope handle_scope(isolate);
@@ -38,7 +46,16 @@ void WriteToFile(const char* prefix, FILE* file, Isolate* isolate,
       printf("Error in fwrite\n");
       base::OS::ExitProcess(1);
     }
+
+    args_copy[i] = strdup(*str);
   }
+
+  __fuzzer_report_console_log_args(args_copy, nargs);
+  for (size_t i = 0; i < nargs; i++) {
+    free(args_copy[i]);
+  }
+  free(args_copy);
+
   fprintf(file, "\n");
   // Flush the file to avoid output to pile up in a buffer. Console output is
   // often used for timing, so it should appear as soon as the code is executed.

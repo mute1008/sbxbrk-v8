@@ -181,6 +181,8 @@ constexpr int kGearboxGenericBuiltinIdOffset = -2;
 
 #define BUILTIN_LIST_BASE_TIER1(CPP, TFJ_TSA, TFJ, TFC_TSA, TFC, TFS, TFH,     \
                                 ASM)                                           \
+  /* Fuzzing builtins */                                                       \
+  CPP(GlobalFuzzerInjectionPoint, kDontAdaptArgumentsSentinel)                 \
   /* GC write barriers */                                                      \
   TFC(IndirectPointerBarrierSaveFP, IndirectPointerWriteBarrier)               \
   TFC(IndirectPointerBarrierIgnoreFP, IndirectPointerWriteBarrier)             \

@@ -598,6 +598,9 @@ using AtomicTagged_t = base::AtomicWord;
 // v8-external-pointer-table, v8-trusted-pointer-table, etc.
 static const char* kPointerTableAddressSpaceName = "v8-pointer-table";
 
+// Hard coded in fuzzer runtime.
+static_assert(kTaggedSize == kInt32Size);
+
 //
 // JavaScript Dispatch Table
 //

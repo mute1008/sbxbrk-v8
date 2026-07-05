@@ -540,7 +540,10 @@ enum class IsolateFieldId : uint8_t;
   V(sandbox_base_address, "Sandbox::base()")                 \
   V(sandbox_end_address, "Sandbox::end()")                   \
   V(empty_backing_store_buffer, "EmptyBackingStoreBuffer()") \
-  V(memory_chunk_metadata_table_address, "BasePage::Table()")
+  V(memory_chunk_metadata_table_address, "BasePage::Table()") \
+  V(fuzzer_before_heap_sandbox_load_address, "fuzzer_before_heap_sandbox_load_address()") \
+  V(fuzzer_heap_sandbox_base, "fuzzer_heap_sandbox_base()")  \
+  V(fuzzer_before_heap_sandbox_load_preserve, "fuzzer_before_heap_sandbox_load_preserve()")
 #else
 #define EXTERNAL_REFERENCE_LIST_SANDBOX(V)                   \
   V(sandbox_base_address, "Sandbox::base()")                 \
@@ -548,7 +551,10 @@ enum class IsolateFieldId : uint8_t;
   V(sandboxed_mode_pkey_mask_address,                        \
     "SandboxHardwareSupport::sandboxed_mode_pkey_mask()")    \
   V(empty_backing_store_buffer, "EmptyBackingStoreBuffer()") \
-  V(memory_chunk_metadata_table_address, "BasePage::Table()")
+  V(memory_chunk_metadata_table_address, "BasePage::Table()") \
+  V(fuzzer_before_heap_sandbox_load_address, "fuzzer_before_heap_sandbox_load_address()") \
+  V(fuzzer_heap_sandbox_base, "fuzzer_heap_sandbox_base()")  \
+  V(fuzzer_before_heap_sandbox_load_preserve, "fuzzer_before_heap_sandbox_load_preserve()")
 #endif  // V8_COMPRESS_POINTERS_IN_MULTIPLE_CAGES
 #else
 #define EXTERNAL_REFERENCE_LIST_SANDBOX(V)

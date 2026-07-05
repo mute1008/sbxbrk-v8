@@ -162,3 +162,9 @@ MODULE.bazel.lock
 GEMINI.md
 AGENTS.md
 /worktrees
+
+# Build artifacts (previously covered by root .gitignore)
+.cipd/
+.gclient
+.gclient*
+.gcs_entries
