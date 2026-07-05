@@ -85,10 +85,24 @@ export LDFLAGS="-Wl,--allow-shlib-undefined -L${RT_LIB_FOLDER} -lv8fuzz_runtime"
 ok "Pulling dependencies"
 gclient sync --reset
 
-# ok "Removing unsupported LLVM flags"
-# pushd build
-# git apply ../build.patch
-# popd
+# The chromium build config emitted by V8 assumes the bundled chromium clang
+# and passes flags that the system clang/lld (LLVM 21) does not support
+# (-fdiagnostics-show-inlining-chain, -fno-lifetime-dse, experimental CREL,
+# -fsanitize-ignore-for-ubsan-feature). Strip them via build.patch. gclient
+# sync --reset above reverts build/, so re-apply on every build.
+ok "Removing unsupported LLVM flags"
+pushd build
+git checkout -- config/compiler/BUILD.gn config/sanitizers/sanitizers.gni 2>/dev/null || true
+git apply ../build.patch
+popd
+
+# The Dockerfile symlinks clang/llvm-config but not the other unversioned LLVM
+# tools; the unbundle toolchain (NM/AR) and solink wrapper need them.
+for t in llvm-nm llvm-ar llvm-ranlib llvm-strip llvm-objcopy llvm-readobj llvm-dwp; do
+    if [[ ! -e "$LLVM_PREFIX/bin/$t" && -e "$LLVM_PREFIX/bin/$t-21" ]]; then
+        sudo ln -sf "$LLVM_PREFIX/bin/$t-21" "$LLVM_PREFIX/bin/$t"
+    fi
+done
 
 ok "Build args:$GN_ARGS"
 ok "Build result will be stored at $OUT_DIR"

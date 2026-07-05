@@ -1,0 +1,48 @@
+diff --git a/config/compiler/BUILD.gn b/config/compiler/BUILD.gn
+index 7df3e18c4..623f1d9c2 100644
+--- a/config/compiler/BUILD.gn
++++ b/config/compiler/BUILD.gn
+@@ -576,7 +576,8 @@ config("compiler") {
+   if (is_clang) {
+     # Flags for diagnostics.
+     cflags += [ "-fcolor-diagnostics" ]
+-    if (!is_wasm) {
++    # SbxBrk: -fdiagnostics-show-inlining-chain is unsupported by system clang 21.
++    if (false && !is_wasm) {
+       if (!is_win) {
+         cflags += [ "-fdiagnostics-show-inlining-chain" ]
+       } else {
+@@ -617,7 +618,8 @@ config("compiler") {
+     # The performance improvement does not seem worth the risk. See
+     # https://crbug.com/484082200 for background and https://crrev.com/c/7593035
+     # for discussion.
+-    if (!is_wasm) {
++    # SbxBrk: -fno-lifetime-dse is unsupported by system clang 21.
++    if (false && !is_wasm) {
+       cflags += [ "-fno-lifetime-dse" ]
+     }
+ 
+@@ -662,7 +664,9 @@ config("compiler") {
+     # TODO(crbug.com/376278218): This causes segfault on Linux ARM builds.
+     # It also causes segfault on Linux s390x:
+     # https://github.com/llvm/llvm-project/issues/149511
+-    if (is_linux && use_lld && current_cpu != "arm" && current_cpu != "s390x") {
++    # SbxBrk: disable experimental ELF CREL (unsupported by system clang/lld 21).
++    if (false && is_linux && use_lld && current_cpu != "arm" &&
++        current_cpu != "s390x") {
+       cflags += [ "-Wa,--crel,--allow-experimental-crel" ]
+     }
+   }
+diff --git a/config/sanitizers/sanitizers.gni b/config/sanitizers/sanitizers.gni
+index 3fd0b3934..b3053db2d 100644
+--- a/config/sanitizers/sanitizers.gni
++++ b/config/sanitizers/sanitizers.gni
+@@ -540,7 +540,7 @@ template("ubsan_hardening") {
+         # be usable even in release builds, i.e. as widely as possible.
+         # It's important not to have full-on UBSan workarounds activate
+         # just because we built support for a specific sanitizer.
+-        "-fsanitize-ignore-for-ubsan-feature=${invoker.sanitizer}",
++        # SbxBrk: -fsanitize-ignore-for-ubsan-feature unsupported by system clang 21.
+       ]
+       if (defined(invoker.cflags)) {
+         cflags += invoker.cflags
