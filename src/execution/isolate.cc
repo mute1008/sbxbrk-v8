@@ -41,6 +41,7 @@
 #include "src/builtins/builtins.h"
 #include "src/builtins/constants-table-builder.h"
 #include "src/codegen/assembler-inl.h"
+#include "src/codegen/macro-assembler-base.h"
 #include "src/codegen/compilation-cache.h"
 #include "src/common/assert-scope.h"
 #include "src/common/globals.h"
@@ -6376,6 +6377,21 @@ bool Isolate::Init(SnapshotData* startup_snapshot_data,
   js_dispatch_table().Initialize();
 
   isolate_data_.external_reference_table()->Init(this);
+
+#ifndef SBXBRK_NO_INSTRUMENT_ASSEMBLER
+  // Precompute the (isolate-independent) root-register offset of the SbxBrk
+  // fault-injection callback. Isolate-independent wasm compilation builds
+  // MacroAssemblers with a null isolate, so it cannot compute this offset
+  // itself; MacroAssembler::init() skips it for a null isolate and relies on it
+  // being precomputed here. This must run after the external reference table is
+  // initialized (above) and before any wasm is compiled. The offset is a build
+  // constant, so computing it from this isolate is valid for all of them.
+  if (fuzzer_before_load_root_reg_offset == -1) {
+    fuzzer_before_load_root_reg_offset =
+        MacroAssemblerBase::RootRegisterOffsetForExternalReferenceTableEntry(
+            this, ExternalReference::fuzzer_before_heap_sandbox_load_preserve());
+  }
+#endif  // SBXBRK_NO_INSTRUMENT_ASSEMBLER
 
 #ifdef V8_COMPRESS_POINTERS
   if (owns_shareable_data()) {

@@ -111,10 +111,13 @@ class V8_EXPORT_PRIVATE MacroAssembler
 
   void init() {
     // WebAssembly (and other isolate-independent) compilation constructs the
-    // assembler with a null isolate. The offset below is only needed to emit
-    // the load-instrumentation callback, which never happens without an
-    // isolate, so skip the isolate-dependent lookup instead of dereferencing a
-    // null isolate (which crashed wasm Liftoff compilation).
+    // assembler with a null isolate. The offset is an isolate-independent build
+    // constant (IsolateData::external_reference_table_offset() + entry offset),
+    // so it is set by any isolate-ful (JS) MacroAssembler that runs first and
+    // then reused. Skip the isolate-dependent lookup here instead of
+    // dereferencing a null isolate. At runtime kRootRegister still holds the
+    // isolate root inside wasm code, so the emitted `[kRootRegister+offset]`
+    // callback load works for wasm loads too.
     if (isolate() == nullptr) return;
     fuzzer_before_load_root_reg_offset =
         RootRegisterOffsetForExternalReferenceTableEntry(

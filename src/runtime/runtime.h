@@ -538,6 +538,21 @@ constexpr bool CanTriggerGC(T... properties) {
   F(SymbolDescriptiveString, 1, 1)         \
   F(SymbolIsPrivate, 1, 1)
 
+// SbxBrk: the deliberately-planted %SbxGadget escape primitive exists only for
+// D9 detector verification. It is compiled out by default so it never appears
+// in the campaign/production binary (no fake objectives, no coverage
+// pollution). Define SBXBRK_ENABLE_TEST_GADGET to re-enable it for a
+// verification build.
+// TEMP (wasm D9 verification): enable the planted %SbxGadget in this
+// verification build. MUST be removed before building the production Phase D
+// campaign d8 (planted escape primitive = fake-objective landmine).
+#define SBXBRK_ENABLE_TEST_GADGET
+#ifdef SBXBRK_ENABLE_TEST_GADGET
+#define SBXBRK_TEST_GADGET_INTRINSIC(F) F(SbxGadget, 1, 1)
+#else
+#define SBXBRK_TEST_GADGET_INTRINSIC(F)
+#endif
+
 #define FOR_EACH_INTRINSIC_TEST(F, I)                                    \
   F(Abort, 1, 1)                                                         \
   F(AbortCSADcheck, 1, 1)                                                \
@@ -635,6 +650,7 @@ constexpr bool CanTriggerGC(T... properties) {
   F(IsDictPropertyConstTrackingEnabled, 0, 1)                            \
   F(IsEfficiencyModeEnabled, 0, 1)                                       \
   F(IsInPlaceInternalizableString, 1, 1)                                 \
+  SBXBRK_TEST_GADGET_INTRINSIC(F)                                        \
   F(IsInternalizedString, 1, 1)                                          \
   F(StringToCString, 1, 1)                                               \
   F(StringUtf8Value, 1, 1)                                               \

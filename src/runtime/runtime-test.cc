@@ -39,6 +39,7 @@
 #include "src/objects/js-collection-inl.h"
 #include "src/profiler/heap-profiler.h"
 #include "src/sandbox/bytecode-verifier.h"
+#include "src/sandbox/sandbox.h"
 #include "src/utils/utils.h"
 #ifdef V8_ENABLE_MAGLEV
 #include "src/maglev/maglev-concurrent-dispatcher.h"
@@ -337,6 +338,34 @@ RUNTIME_FUNCTION(Runtime_IsAtomicsWaitAllowed) {
   SealHandleScope shs(isolate);
   return isolate->heap()->ToBoolean(isolate->allow_atomics_wait());
 }
+
+#ifdef SBXBRK_ENABLE_TEST_GADGET
+// Deliberately-planted, controlled sandbox-escape gadget used ONLY as a
+// ground-truth positive control for the fault-injection detector (Phase
+// B-detect / D9). Compiled out by default (see SBXBRK_TEST_GADGET_INTRINSIC in
+// runtime.h) so it is absent from the campaign binary. Semantics: the single
+// argument x is read as a Smi; if x < 1 the call is a no-op (safe), if x >= 1
+// it performs an explicit write to an address that is clearly OUTSIDE the
+// sandbox (below the sandbox base, well above the first 4GB, canonical, and
+// away from the pointer-table safe regions), which the crash filter reports as
+// a sandbox violation. This lets us verify that when an in-sandbox value the
+// gadget consumes (e.g. a mutated `array.length`) is driven >= 1 by fault
+// injection, the escape is actually detected as an objective.
+RUNTIME_FUNCTION(Runtime_SbxGadget) {
+  SealHandleScope shs(isolate);
+  Tagged<Object> arg = args[0];
+  if (IsSmi(arg) && Cast<Smi>(arg).value() >= 1) {
+    Sandbox* sandbox = Sandbox::current();
+    // base() >> 1 is always below the sandbox base (so outside the sandbox),
+    // still > 4GB since base is many TB, and canonical. Almost certainly
+    // unmapped -> SIGSEGV at an out-of-sandbox address -> reported as an
+    // objective by the crash filter.
+    Address target = sandbox->base() >> 1;
+    *reinterpret_cast<volatile uint8_t*>(target) = 0x41;
+  }
+  return ReadOnlyRoots(isolate).undefined_value();
+}
+#endif  // SBXBRK_ENABLE_TEST_GADGET
 
 namespace {
 

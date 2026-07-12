@@ -8,6 +8,7 @@
 
 #include "src/api/api-inl.h"
 #include "src/api/api-natives.h"
+#include "src/codegen/cpu-features.h"
 #include "src/base/platform/mutex.h"
 #include "src/base/strong-alias.h"
 #include "src/base/virtual-address-space.h"
@@ -1378,6 +1379,23 @@ void SandboxTesting::Enable(Mode mode) {
   fprintf(stderr, "Sandbox bounds: [%p,%p)\n",
           reinterpret_cast<void*>(Sandbox::current()->base()),
           reinterpret_cast<void*>(Sandbox::current()->end()));
+
+#ifndef SBXBRK_NO_INSTRUMENT_ASSEMBLER
+  // Fail-loud guard for the fault-injection instrumentation. AVX float loads
+  // (vmovsd etc.) bypass InstrumentLoad, so this build forces AVX off in
+  // CpuFeatures::ProbeImpl. If AVX is nonetheless reported as supported, the
+  // generated code would emit non-instrumented sandbox loads and silently drop
+  // fault coverage for doubles/SIMD. Abort instead of fuzzing blind.
+  CHECK_WITH_MSG(
+      !CpuFeatures::IsSupported(AVX) && !CpuFeatures::IsSupported(AVX2),
+      "SbxBrk: AVX is enabled but assembler load instrumentation is on. AVX "
+      "float loads would not be instrumented (fault coverage would silently "
+      "leak). This must never happen; the build forces AVX off. Refusing to "
+      "run.");
+  fprintf(stderr,
+          "SbxBrk: assembler load instrumentation active, AVX forced off "
+          "(double/SIMD sandbox loads are instrumented).\n");
+#endif  // SBXBRK_NO_INSTRUMENT_ASSEMBLER
 
 #ifdef V8_OS_LINUX
   InstallCrashFilter();

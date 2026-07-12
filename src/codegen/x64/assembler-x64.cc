@@ -164,6 +164,17 @@ void CpuFeatures::ProbeImpl(bool cross_compile) {
   // Only use statically determined features for cross compile (snapshot).
   if (cross_compile) {
     supported_ |= CpuFeaturesFromCompiler();
+#ifndef SBXBRK_NO_INSTRUMENT_ASSEMBLER
+    // Assembler load instrumentation is ON: AVX float loads (vmovsd etc.)
+    // bypass InstrumentLoad, so force AVX and its dependents off. This is baked
+    // into the binary so it can never be forgotten via a missing runtime flag.
+    SetUnsupported(AVX);
+    SetUnsupported(AVX2);
+    SetUnsupported(AVX_VNNI);
+    SetUnsupported(AVX_VNNI_INT8);
+    SetUnsupported(FMA3);
+    SetUnsupported(F16C);
+#endif
     return;
   }
 
@@ -223,6 +234,19 @@ void CpuFeatures::ProbeImpl(bool cross_compile) {
 #ifdef V8_ENABLE_APX_F
   if (!v8_flags.enable_apx_f) SetUnsupported(APX_F);
 #endif  // V8_ENABLE_APX_F
+
+#ifndef SBXBRK_NO_INSTRUMENT_ASSEMBLER
+  // Assembler load instrumentation is ON: AVX float loads (vmovsd etc.) bypass
+  // InstrumentLoad, so force AVX and its dependents off regardless of CLI
+  // flags. Baked into the binary so it can never be forgotten. SSE forms
+  // (movsd etc.) carry InstrumentLoad.
+  SetUnsupported(AVX);
+  SetUnsupported(AVX2);
+  SetUnsupported(AVX_VNNI);
+  SetUnsupported(AVX_VNNI_INT8);
+  SetUnsupported(FMA3);
+  SetUnsupported(F16C);
+#endif
 
   // Set a static value on whether Simd is supported.
   // This variable is only used for certain archs to query SupportWasmSimd128()

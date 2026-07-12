@@ -75,8 +75,8 @@ export LLVM_CONFIG="$LLVM_PREFIX/bin/llvm-config"
 export AR="$LLVM_PREFIX/bin/llvm-ar"
 export NM="$LLVM_PREFIX/bin/llvm-nm"
 
-# -DSBXBRK_NO_INSTRUMENT_ASSEMBLER may be removed to instrument loads in the JITed code as well.
-export CFLAGS="-DSBXBRK_NO_INSTRUMENT_ASSEMBLER -Wno-unknown-warning-option -Wno-error -fuse-ld=lld -fpass-plugin=$LLVM_PASS_ROOT/heap_sandbox_fuzzing_pass.so -L${RT_LIB_FOLDER}"
+# may be removed to instrument loads in the JITed code as well.
+export CFLAGS="-Wno-unknown-warning-option -Wno-error -fuse-ld=lld -fpass-plugin=$LLVM_PASS_ROOT/heap_sandbox_fuzzing_pass.so -L${RT_LIB_FOLDER}"
 export CXXFLAGS="$CFLAGS"
 # The generate_bytecode_builtins_list target sets --no-allow-shlib-undefined, but our runtime is dynamically linked against
 # glibc, thus building would fail without --allow-shlib-undefined.
