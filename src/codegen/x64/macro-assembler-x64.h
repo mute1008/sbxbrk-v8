@@ -110,6 +110,12 @@ class V8_EXPORT_PRIVATE MacroAssembler
   }
 
   void init() {
+    // WebAssembly (and other isolate-independent) compilation constructs the
+    // assembler with a null isolate. The offset below is only needed to emit
+    // the load-instrumentation callback, which never happens without an
+    // isolate, so skip the isolate-dependent lookup instead of dereferencing a
+    // null isolate (which crashed wasm Liftoff compilation).
+    if (isolate() == nullptr) return;
     fuzzer_before_load_root_reg_offset =
         RootRegisterOffsetForExternalReferenceTableEntry(
             isolate(),
